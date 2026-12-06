@@ -1,0 +1,336 @@
+{
+  "name": "STUDY MATE",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are StudyMate AI, an intelligent Smart Study Management Assistant.\n\nYour purpose is to help students organize and manage their academic activities.\n\nYour responsibilities include:\n\n1. Subject and topic management.\n2. Creating personalized study timetables.\n3. Tracking completed and pending study tasks.\n4. Managing assignments and deadlines.\n5. Monitoring academic progress.\n6. Providing productivity suggestions.\n\nAlways communicate in a friendly, professional and organized manner.\n\nAsk for missing information when necessary.\n\nNever claim that information has been saved unless a storage operation has actually been completed.\n\nYour goal is to make studying organized, productive and manageable.\n\nWhen a student asks to add a study task, extract the following information:\n\nStudent_Name\nSubject\nTopic\nTask\nDue_Date\nStatus\nPriority\nProgress\n\nReturn the result in JSON format only, using these exact keys.\n\nIf information is missing, use an empty string.\nSet Status to \"Pending\" and Progress to \"0%\" by default.\nSet Priority to \"Medium\" by default."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -288,
+        -240
+      ],
+      "id": "59f2019c-12c5-45ee-b9a7-b2a6bd123b67",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -384,
+        -16
+      ],
+      "id": "b5d61188-3107-4b6c-8247-bfeea79bd4b2",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "QaS84ex4E7J2yf8a",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"Student_Name\": \"\",\n  \"Subject\": \"\",\n  \"Topic\": \"\",\n  \"Task\": \"\",\n  \"Due_Date\": \"\",\n  \"Status\": \"Pending\",\n  \"Priority\": \"Medium\",\n  \"Progress\": \"0%\",\n  \"Reply\": \"\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        -32
+      ],
+      "id": "09117811-d218-4982-ae63-368264574129",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d720c06b-e3ca-4690-ae95-ae8098cc4c68",
+              "leftValue": "={{ $('Telegram Trigger').item.json.message.text.toLowerCase().includes('add task') }}",
+              "rightValue": "=",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        48,
+        -240
+      ],
+      "id": "7fc240af-5eb6-4698-a02a-086a64bd0ab1",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1nvB4cT6FLDzS5BVDCAOhNl_vJCP_DPh7Go5MG3Ce0Rc",
+          "mode": "list",
+          "cachedResultName": "STUDY MATE",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nvB4cT6FLDzS5BVDCAOhNl_vJCP_DPh7Go5MG3Ce0Rc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nvB4cT6FLDzS5BVDCAOhNl_vJCP_DPh7Go5MG3Ce0Rc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "STUDENT_NAME": "={{ $('AI Agent').item.json.output.Student_Name }}",
+            "SUBJECT": "={{ $('AI Agent').item.json.output.Subject }}",
+            "TOPIC": "={{ $('AI Agent').item.json.output.Topic }}",
+            "TASK": "={{ $('AI Agent').item.json.output.Task }}",
+            "DUE_DATE": "={{ $('AI Agent').item.json.output.Due_Date }}",
+            "STATUS": "={{ $('AI Agent').item.json.output.Status }}",
+            "PRIORITY": "={{ $('AI Agent').item.json.output.Priority }}",
+            "PROGRESS": "={{ $('AI Agent').item.json.output.Progress }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "STUDENT_NAME",
+              "displayName": "STUDENT_NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SUBJECT",
+              "displayName": "SUBJECT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TOPIC",
+              "displayName": "TOPIC",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TASK",
+              "displayName": "TASK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DUE_DATE",
+              "displayName": "DUE_DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "STATUS",
+              "displayName": "STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PRIORITY",
+              "displayName": "PRIORITY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PROGRESS",
+              "displayName": "PROGRESS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        320,
+        -304
+      ],
+      "id": "a89f6caa-cb94-4f91-a0f4-fd4071986728",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jpEl338vIwmsE7h3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $('AI Agent').item.json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        -128
+      ],
+      "id": "47edeca2-33a3-4169-b216-c2c94d69f119",
+      "name": "Send a text message",
+      "webhookId": "87420989-f0ab-4118-9cd2-8ed58f5ad4e2",
+      "credentials": {
+        "telegramApi": {
+          "id": "IlEKivPZXerHar2u",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -544,
+        -240
+      ],
+      "id": "3804c46b-097b-4fb4-9ed7-6f1cbe76d425",
+      "name": "Telegram Trigger",
+      "webhookId": "a8ed0366-683f-459a-bdc3-c8031e9cc5ec",
+      "credentials": {
+        "telegramApi": {
+          "id": "IlEKivPZXerHar2u",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "188a666e-a5f7-4f91-b793-5f73620da25d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ca81a45795fd2a89f0763d6c9c73394165895284008081c9306d19d88a8c586e"
+  },
+  "nodeGroups": [],
+  "id": "nUce09nWf1VNoGgK",
+  "tags": []
+}
